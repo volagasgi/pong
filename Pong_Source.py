@@ -128,6 +128,13 @@ while running:                           # Κύκλος του παιχνιδι�
     score2 = score_manager.score_render(player2.score)    # Ενημέρωση σκορ Player2
     display_surface.blit(score1, (screen_width/2-50, 10)) # Εμφάνιση σκορ Player1
     display_surface.blit(score2, (screen_width/2+30, 10)) # Εμφάνιση σκορ Player2
+    # Winner check
+    if player1.score == 10:
+        print("Player1 (RED) won!")
+        running = False
+    if player2.score == 10:
+        print("Player2 (BLUE) won!")
+        running = False
     pygame.display.update()                               # Επικαιροποίηση της οθόνης
 
 pygame.quit()
