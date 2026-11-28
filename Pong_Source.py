@@ -18,7 +18,7 @@ class Player1(pygame.sprite.Sprite):                                            
         keys = pygame.key.get_pressed()                                                                   # Είσοδος πλήκτρων
         self.direction.y = int(keys[pygame.K_s] - keys[pygame.K_w])                                       # Αλλαγή κατεύθηνσης ανάλογα με την είσοδο
         # self.direction.normalize() if self.direction else self.direction                                # Αν είχα κίνηση σε 2D κρατάει σταθερή ταχήτητα
-        if self.rect.top <= 0: self.rect.top = 0
+        if self.rect.top <= 0: self.rect.top = 0                                                          # Έλεγχος αν αγγίζει τα όρια
         if self.rect.bottom >= screen_height: self.rect.bottom = screen_height
         self.rect.center += self.direction*self.speed*dt                                                  # Αλλαγή θέσης
 
@@ -35,7 +35,7 @@ class Player2(pygame.sprite.Sprite):                                            
         keys = pygame.key.get_pressed()                                                                   # Είσοδος πλήκτρων
         self.direction.y = int(keys[pygame.K_DOWN] - keys[pygame.K_UP])                                   # Αλλαγή κατεύθηνσης ανάλογα με την είσοδο
         # self.direction.normalize() if self.direction else self.direction                                # Αν είχα κίνηση σε 2D κρατάει σταθερή ταχήτητα
-        if self.rect.top <= 0: self.rect.top = 0
+        if self.rect.top <= 0: self.rect.top = 0                                                          # Έλεγχος αν αγγίζει τα όρια
         if self.rect.bottom >= screen_height: self.rect.bottom = screen_height
         self.rect.center += self.direction*self.speed*dt                                                  # Αλλαγή θέσης
 
@@ -51,7 +51,7 @@ class ScoreManager:                                                             
 class Ball(pygame.sprite.Sprite):                                                                         # Κλάση μπάλας
     def __init__(self, all_sprites):                                                                      # Το δεύτερο arg είναι το sprite group
         super().__init__(all_sprites)                                                                     # Αρχικοποίηση μητρικής κλάσης
-        self.image = pygame.image.load('Ball/ball1.png').convert_alpha()      # Surface μπάλας
+        self.image = pygame.image.load('Ball/ball1.png').convert_alpha()                                  # Surface μπάλας
         self.rect = self.image.get_frect(center=(screen_width/2, screen_height/2))                        # Rectangle μπάλας
         self.direction = pygame.math.Vector2(1,-1)                                                        # Αρχικοποίηση κατεύθυνσης με [1,-1]
         self.speed = 250                                                                                  # Αρχικοποίηση ταχύτητας
@@ -59,6 +59,8 @@ class Ball(pygame.sprite.Sprite):                                               
         self.collided = False                                                                             # Αρχικοποίηση για να μπει στο if
         self.collision_time = 0                                                                           # Αρχικοποίηση collision_time
         self.cooldown_duration = 1000                                                                     # Διάρκεια cooldown
+        # initiation flag
+        self.initiated = False                                                                            # Σημαία: δείχνει αν ο χρήστης έχει πατήσει Space για να ρίξει την μπάλα
 
     def collision_timer(self):                                                                            # Μέθοδος που δέχεται τον τωρινό χρόνο
         if self.collided:
@@ -66,26 +68,31 @@ class Ball(pygame.sprite.Sprite):                                               
             if current_time >= self.collision_time + self.cooldown_duration: self.collided = False        # Αν έχει περάσει το cooldown ορίζει ξανά το collided = False
 
     def update(self, dt):
-        self.collision_timer()                                                                            # Καλεί τη μέθοδο collision_timer
-        if bool(pygame.sprite.spritecollide(ball, all_players, False)) and not self.collided:             # Έλεγχος γιά σύγκρουση μπάλας με παίχτη
-            self.direction.x *= -1                                                                        # Αλλαγή κατεύθυνσης σε περίπτωση σύγκρουσης
-            self.collided = True                                                                          # Έγινε η σύγκρουση
-            self.collision_time = pygame.time.get_ticks()                                                 # Δέχεται την χρονική στιγμή της σύγκρουσης
-        if self.rect.left <= 0:                                                                           # Αν ακουμπάει στο αριστερό άκρο
-            player2.score += 1                                                                            # Άυξηση σκορ Player2
-            self.rect.center = (screen_width/2,screen_height/2)                                           # Τοποθετεί την μπάλα στο κέντρο
-            self.direction.x = -1                                                                         # Αλλαγή κατεύθυνσης
-        if self.rect.right >= screen_width:                                                               # Όμοια με τα παραπάνω
-            player1.score += 1                                                                            # Άυξηση score Player1
-            self.rect.center = (screen_width/2,screen_height/2)                                           # Τοποθετεί την μπάλα στο κέντρο
-            self.direction.x = 1
-        if self.rect.bottom <= 0:                                                                         # Όμοια με τα παραπάνω
-            self.rect.bottom = 0
-            self.direction.y *= -1
-        if self.rect.top >= screen_height:                                                                # Όμοια με τα παραπάνω
-            self.rect.top = screen_height
-            self.direction.y *= -1
-        self.rect.center += self.direction * self.speed * dt                                              # Αλλαγή θέσης
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_SPACE]: self.initiated = True
+        if self.initiated:
+            self.collision_timer()                                                                            # Καλεί τη μέθοδο collision_timer
+            if bool(pygame.sprite.spritecollide(ball, all_players, False)) and not self.collided:             # Έλεγχος γιά σύγκρουση μπάλας με παίχτη
+                self.direction.x *= -1                                                                        # Αλλαγή κατεύθυνσης σε περίπτωση σύγκρουσης
+                self.collided = True                                                                          # Έγινε η σύγκρουση
+                self.collision_time = pygame.time.get_ticks()                                                 # Δέχεται την χρονική στιγμή της σύγκρουσης
+            if self.rect.left <= 0:                                                                           # Αν ακουμπάει στο αριστερό άκρο
+                player2.score += 1                                                                            # Άυξηση σκορ Player2
+                self.rect.center = (screen_width/2,screen_height/2)                                           # Τοποθετεί την μπάλα στο κέντρο
+                self.direction.x = -1                                                                         # Αλλαγή κατεύθυνσης
+                self.initiated = False
+            if self.rect.right >= screen_width:                                                               # Όμοια με τα παραπάνω
+                player1.score += 1                                                                            # Άυξηση score Player1
+                self.rect.center = (screen_width/2,screen_height/2)                                           # Τοποθετεί την μπάλα στο κέντρο
+                self.direction.x = 1
+                self.initiated = False
+            if self.rect.bottom <= 0:                                                                         # Όμοια με τα παραπάνω
+                self.rect.bottom = 0
+                self.direction.y *= -1
+            if self.rect.top >= screen_height:                                                                # Όμοια με τα παραπάνω
+                self.rect.top = screen_height
+                self.direction.y *= -1
+            self.rect.center += self.direction * self.speed * dt                                              # Αλλαγή θέσης
 
 pygame.init()                                                                                           # Αρχικοποιούμε το Pygame
 screen_width, screen_height = 960, 720                                                                  # Πλάτος και ύψος παραθύρου
