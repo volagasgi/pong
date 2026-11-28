@@ -8,7 +8,7 @@ import pygame
 class Player1(pygame.sprite.Sprite):                                                                      # Κλάση Player1 
     def __init__(self, all_sprites, all_players):                                                         # Το δεύτερο arg είναι το sprite group
         super().__init__(all_sprites, all_players)                                                        # Αρχικοποίηση μητρικής κλάσης
-        self.image = pygame.image.load('C:/Users/Admin/Desktop/pong/Player1/player1.png').convert_alpha() # Surface Player1
+        self.image = pygame.image.load('Player1/player1.png').convert_alpha()                             # Surface Player1
         self.rect = self.image.get_frect(midleft=(0, screen_height/2))                                    # Rectangle Player1
         self.direction = pygame.math.Vector2(0,0)                                                         # Αρχικοποίηση κατεύθυνσης με [0,0]
         self.speed = 200                                                                                  # Αρχικοποίηση ταχύτητας
@@ -25,7 +25,7 @@ class Player1(pygame.sprite.Sprite):                                            
 class Player2(pygame.sprite.Sprite):                                                                      # Κλάση Player2
     def __init__(self, all_sprites, all_players):                                                         # Το δεύτερο arg είναι το sprite group
         super().__init__(all_sprites, all_players)                                                        # Αρχικοποίηση μητρικής κλάσης
-        self.image = pygame.image.load('C:/Users/Admin/Desktop/pong/Player2/player2.png').convert_alpha() # Surface Player2
+        self.image = pygame.image.load('Player2/player2.png').convert_alpha() # Surface Player2
         self.rect = self.image.get_frect(midright=(screen_width, screen_height/2))                        # Rectangle Player2
         self.direction = pygame.math.Vector2()                                                            # Αρχικοποίηση κατεύθυνσης με [0,0]
         self.speed = 200                                                                                  # Αρχικοποίηση ταχύτητας
@@ -39,7 +39,7 @@ class Player2(pygame.sprite.Sprite):                                            
         if self.rect.bottom >= screen_height: self.rect.bottom = screen_height
         self.rect.center += self.direction*self.speed*dt                                                  # Αλλαγή θέσης
 
-class Score:                                                                                              # Κλάση Score
+class ScoreManager:                                                                                       # Κλάση Score
     def __init__(self):                                                                           
         self.font = pygame.font.SysFont('Bahnschrift', 30)                                                # Ορισμός γραμματοσειράς
         self.text_color = (255, 255, 255)                                                                 # Χρώμα κειμένου (λευκό)
@@ -51,7 +51,7 @@ class Score:                                                                    
 class Ball(pygame.sprite.Sprite):                                                                         # Κλάση μπάλας
     def __init__(self, all_sprites):                                                                      # Το δεύτερο arg είναι το sprite group
         super().__init__(all_sprites)                                                                     # Αρχικοποίηση μητρικής κλάσης
-        self.image = pygame.image.load('C:/Users/Admin/Desktop/pong/Ball/ball1.png').convert_alpha()      # Surface μπάλας
+        self.image = pygame.image.load('Ball/ball1.png').convert_alpha()      # Surface μπάλας
         self.rect = self.image.get_frect(center=(screen_width/2, screen_height/2))                        # Rectangle μπάλας
         self.direction = pygame.math.Vector2(1,-1)                                                        # Αρχικοποίηση κατεύθυνσης με [1,-1]
         self.speed = 250                                                                                  # Αρχικοποίηση ταχύτητας
@@ -91,8 +91,8 @@ pygame.init()                                                                   
 screen_width, screen_height = 960, 720                                                                  # Πλάτος και ύψος παραθύρου
 display_surface = pygame.display.set_mode((screen_width, screen_height))                                # Μέγεθος παραθύρου
 pygame.display.set_caption('Pong')                                                                      # Τίτλος παραθύρου
-pygame.display.set_icon(pygame.image.load('C:\\Users\\Admin\\Desktop\\pong\\Image\\pong.png'))          # Εικονίδιο παραθύρου
-background_image = pygame.image.load('C:/Users/Admin/Desktop/pong/Background/background.png').convert() # Background
+pygame.display.set_icon(pygame.image.load('Image/pong.png'))          # Εικονίδιο παραθύρου
+background_image = pygame.image.load('Background/background.png').convert() # Background
 clock = pygame.time.Clock()                                                                             # fps
 
 all_sprites = pygame.sprite.Group()                # Δημιουργία sprite group για όλα τα sprites
@@ -100,7 +100,7 @@ all_players = pygame.sprite.Group()                # Δημιουργία sprite
 player1 = Player1(all_sprites,all_players)         # Instance της κλάσης του player1
 player2 = Player2(all_sprites,all_players)         # Instance της κλάσης του player2
 ball = Ball(all_sprites)                           # Instance της κλάσης της μπάλας
-score = Score()                            # Instance της κλάσης του σκορ
+score_manager = ScoreManager()                     # Instance της κλάσης του σκορ
 
 # n = random.randint(1, 2)    # Τυχαία επιλογή κατεύθυνσης της μπάλας
 # not_hit = True              # Αρχικά η μπάλα δεν έχει χτυπήσει κάποιον παίκτη
@@ -117,8 +117,8 @@ while running:                           # Κύκλος του παιχνιδι�
 
     display_surface.blit(background_image, (0,0))         # Εμφάνιση background
     all_sprites.draw(display_surface)                     # Εμφάνιση των sprites
-    score1 = score.score_render(player1.score)            # Ενημέρωση σκορ Player1
-    score2 = score.score_render(player2.score)            # Ενημέρωση σκορ Player2
+    score1 = score_manager.score_render(player1.score)    # Ενημέρωση σκορ Player1
+    score2 = score_manager.score_render(player2.score)    # Ενημέρωση σκορ Player2
     display_surface.blit(score1, (screen_width/2-50, 10)) # Εμφάνιση σκορ Player1
     display_surface.blit(score2, (screen_width/2+30, 10)) # Εμφάνιση σκορ Player2
     pygame.display.update()                               # Επικαιροποίηση της οθόνης
